@@ -1,0 +1,32 @@
+services:
+  backend:
+    build: ./backend
+    container_name: studyfast-backend
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - studyfast
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_BACKEND_URL: http://backend:8000
+    container_name: studyfast-frontend
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - studyfast
+
+volumes:
+  ollama_data:
+
+networks:
+  studyfast:
+    driver: bridge

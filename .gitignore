@@ -1,0 +1,42 @@
+# ===================================================================
+# Python / Backend
+# Ignore the virtual environment and cache files wherever they appear.
+# ===================================================================
+venv/
+.venv/
+__pycache__/
+
+# ===================================================================
+# Frontend / Node.js
+# Ignore dependencies and build output inside the 'frontend' folder.
+# ===================================================================
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.next/
+
+# ===================================================================
+# General Ignores
+# These are best practices for any project.
+# ===================================================================
+# Project-specific folders to ignore
+dataset/
+.qodo/
+
+# Secrets - CRITICAL
+# Ignore all .env files which may contain API keys or passwords
+.env
+.env.*
+# But DO NOT ignore an example file, which is safe to commit
+!*.env.example
+
+# IDE & Editor Configuration
+.vscode/
+.idea/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log

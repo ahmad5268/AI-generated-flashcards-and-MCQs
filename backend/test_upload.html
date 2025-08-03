@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Notes Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            white-space: pre-wrap;
+        }
+        .error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <h1>Upload Notes Test</h1>
+    
+    <div class="form-group">
+        <label for="files">Select files to upload:</label>
+        <input type="file" id="files" multiple accept=".txt,.pdf,.docx,.pptx,.csv,.rtf,.png,.jpg,.jpeg,.gif,.bmp,.tiff,.tif">
+    </div>
+    
+    <button onclick="testUpload()">Test Upload Notes</button>
+    <button onclick="testSimpleUpload()">Test Simple Upload</button>
+    
+    <div id="result" class="result" style="display: none;"></div>
+
+    <script>
+        async function testUpload() {
+            const fileInput = document.getElementById('files');
+            const resultDiv = document.getElementById('result');
+            
+            if (fileInput.files.length === 0) {
+                showResult('Please select at least one file.', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            for (let file of fileInput.files) {
+                formData.append('files', file);
+            }
+            
+            try {
+                showResult('Uploading files...', '');
+                
+                const response = await fetch('/api/upload_notes', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showResult(JSON.stringify(result, null, 2), 'success');
+                } else {
+                    showResult(`Error: ${response.status} - ${JSON.stringify(result, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult(`Exception: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testSimpleUpload() {
+            const fileInput = document.getElementById('files');
+            const resultDiv = document.getElementById('result');
+            
+            if (fileInput.files.length === 0) {
+                showResult('Please select at least one file.', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            try {
+                showResult('Testing simple upload...', '');
+                
+                const response = await fetch('/api/test_upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showResult(JSON.stringify(result, null, 2), 'success');
+                } else {
+                    showResult(`Error: ${response.status} - ${JSON.stringify(result, null, 2)}`, 'error');
+                }
+            } catch (error) {
+                showResult(`Exception: ${error.message}`, 'error');
+            }
+        }
+        
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = message;
+            resultDiv.style.display = 'block';
+            resultDiv.className = `result ${type}`;
+        }
+    </script>
+</body>
+</html> 
