@@ -2,20 +2,24 @@ import React, { useState } from 'react';
 import { MCQ } from './StudyFastMain';
 import { RefreshCw } from 'lucide-react';
 import jsPDF from 'jspdf';
+import { useAuth } from '../contexts/AuthContext';
+import { mapBackendMcqToFrontend } from '../utils/mcqUtils';
+import { toast } from 'sonner';
+import SkeletonLoader from './SkeletonLoader';
 
 interface MCQSectionProps {
   mcqs: MCQ[];
   loading: boolean;
   setMcqs: React.Dispatch<React.SetStateAction<MCQ[]>>;
   setLoading: React.Dispatch<React.SetStateAction<boolean>>;
-  notes: string;
 }
 
 const MCQSection: React.FC<MCQSectionProps> = ({
-  mcqs, loading, setMcqs, setLoading, notes
+  mcqs, loading, setMcqs, setLoading
 }) => {
   const [answers, setAnswers] = useState<{ [idx: number]: number | null }>({});
   const [checked, setChecked] = useState<{ [idx: number]: boolean }>({});
+  const { session } = useAuth(); // Get session for secure API calls
 
   const handleSelect = (idx: number, opt: number) => {
     if (checked[idx]) return;
@@ -28,40 +32,37 @@ const MCQSection: React.FC<MCQSectionProps> = ({
 
   const handleRegenerate = async (idx: number) => {
     try {
+      if (!session) {
+        toast.error('You must be logged in to regenerate questions.');
+        return;
+      }
       setLoading(true);
       const res = await fetch(`/api/regenerate_mcq?index=${idx}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: notes }),
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+        },
+        // Optimization: Send only the text of the question being regenerated,
+        // not the entire note. This makes the request smaller and more focused.
+        // The backend's regenerate endpoint is designed to handle this.
+        body: JSON.stringify({ text: mcqs[idx].question }),
       });
       const data = await res.json();
       if (data.mcq) {
         const updated = [...mcqs];
-        // Map backend MCQ to frontend shape
-        const mcq: { 
-          question: string; 
-          options: { [key: string]: string }; 
-          answer: string; 
-          explanation: string; 
-          difficulty: string; 
-        } = data.mcq;
-        const optionsArray = ["A", "B", "C", "D", "E"].map(letter => mcq.options[letter]);
-        const correctIdx = "ABCDE".indexOf(mcq.answer);
-        updated[idx] = {
-          question: mcq.question,
-          options: optionsArray,
-          correct_answer: correctIdx,
-          explanation: mcq.explanation,
-          difficulty: mcq.difficulty as "Easy" | "Medium" | "Hard"
-        };
+        // Use the centralized mapping function
+        updated[idx] = mapBackendMcqToFrontend(data.mcq);
         setMcqs(updated);
         setChecked((prev) => ({ ...prev, [idx]: false }));
         setAnswers((prev) => ({ ...prev, [idx]: null }));
+        toast.success('Question regenerated!');
       } else {
-        alert('Failed to regenerate MCQ.');
+        toast.error('Failed to regenerate MCQ.');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Regenerate error:', error);
+      toast.error(`Regeneration failed: ${error.message}`);
     } finally {
       setLoading(false);
     }
@@ -132,10 +133,7 @@ const MCQSection: React.FC<MCQSectionProps> = ({
       </div>
       
       {loading ? (
-        <div className="empty-state">
-          <div className="loading-spinner"></div>
-          <p>Generating MCQs...</p>
-        </div>
+        <SkeletonLoader type="mcq" />
       ) : mcqs.length === 0 ? (
         <div className="empty-state">No MCQs to display.</div>
       ) : (

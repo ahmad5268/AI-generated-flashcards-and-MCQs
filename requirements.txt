@@ -7,7 +7,6 @@ joblib
 pandas
 numpy
 textstat
-requests
 scikit-learn
 nltk
 python-multipart
@@ -20,3 +19,11 @@ Pillow
 python-dotenv
 langchain
 langchain-community
+langchain-groq
+langchain-openai
+python-jwt
+redis
+psycopg2-binary
+asyncpg
+supabase
+gotrue

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Flashcard } from './StudyFastMain';
 import jsPDF from 'jspdf';
+import SkeletonLoader from './SkeletonLoader';
 
 interface FlashcardSectionProps {
   flashcards: Flashcard[];
@@ -58,10 +59,7 @@ const FlashcardSection: React.FC<FlashcardSectionProps> = ({ flashcards, loading
       </div>
       
       {loading ? (
-        <div className="empty-state">
-          <div className="loading-spinner"></div>
-          <p>Generating flashcards...</p>
-        </div>
+        <SkeletonLoader type="flashcard" />
       ) : flashcards.length === 0 ? (
         <div className="empty-state">No flashcards to display.</div>
       ) : (
