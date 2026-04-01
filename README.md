@@ -96,8 +96,8 @@ We implemented a custom Feed-Forward Neural Network (FFNN) in **PyTorch** to cat
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/yourusername/AI-generated-flashcards.git
-   cd AI-generated-flashcards
+   git clone https://github.com/ahmad5268/AI-generated-flashcards-and-MCQs
+   cd AI-generated-flashcards-and-MCQs
    ```
 
 2. **Backend Setup:**
